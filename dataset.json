@@ -1,0 +1,12 @@
+[
+  {"question": "How many vacation days do full-time employees get per year?", "answer": "24 days", "source": "handbook.md", "span": "paid vacation", "keywords": ["24"]},
+  {"question": "What are the core collaboration hours?", "answer": "11:00 AM to 3:00 PM", "source": "handbook.md", "span": "collaboration window", "keywords": ["11", "3"]},
+  {"question": "How much can I expense on peripherals each year?", "answer": "$500", "source": "handbook.md", "span": "peripherals", "keywords": ["500"]},
+  {"question": "Do expenses over $100 need manager approval?", "answer": "Yes, before purchase", "source": "handbook.md", "span": "manager approval", "keywords": ["approval"]},
+  {"question": "What is the warranty on the Acme R1?", "answer": "24-month limited warranty", "source": "product-faq.md", "span": "limited warranty", "keywords": ["24", "warranty"]},
+  {"question": "How close can an object get before the R1 stops?", "answer": "30 cm", "source": "product-faq.md", "span": "30 cm", "keywords": ["30"]},
+  {"question": "How much does the Acme R1 cost?", "answer": "$12,000 per unit", "source": "product-faq.md", "span": "12,000", "keywords": ["12,000", "12000"]},
+  {"question": "How do I connect to the company VPN?", "answer": "GlobalConnect VPN client with SSO and 2FA", "source": "it-onboarding.md", "span": "GlobalConnect", "keywords": ["GlobalConnect", "2FA"]},
+  {"question": "How long until the VPN disconnects automatically?", "answer": "12 hours", "source": "it-onboarding.md", "span": "after 12 hours", "keywords": ["12"]},
+  {"question": "What are the password length and expiry rules?", "answer": "At least 14 characters, expire every 180 days", "source": "it-onboarding.md", "span": "14 characters", "keywords": ["14", "180"]}
+]

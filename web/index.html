@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EvalRAG — Retrieval Strategy Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app">
+  <!-- ===== sidebar ===== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">E</div>
+      <div>
+        <div class="brand-name">EvalRAG</div>
+        <div class="brand-sub">retrieval lab</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a class="nav-item active" href="#overview"><span class="ni-dot"></span>Overview</a>
+      <a class="nav-item" href="#compare"><span class="ni-dot"></span>Strategy compare</a>
+      <a class="nav-item" href="#perq"><span class="ni-dot"></span>Per-question</a>
+      <a class="nav-item" href="#accuracy"><span class="ni-dot"></span>Answer quality</a>
+      <a class="nav-item" href="#playground"><span class="ni-dot"></span>Try a question</a>
+    </nav>
+
+    <div class="side-card">
+      <div class="side-row"><span>Ollama</span><span id="ollama-pill" class="pill pill-wait">…</span></div>
+      <div class="side-row"><span>Chat model</span><span id="side-model" class="mono">—</span></div>
+      <div class="side-row"><span>Embed model</span><span id="side-embed" class="mono">—</span></div>
+      <div class="side-row"><span>Corpus</span><span id="side-chunks" class="mono">—</span></div>
+    </div>
+
+    <div class="side-foot">100% local · Ollama + ChromaDB</div>
+  </aside>
+
+  <!-- ===== main ===== -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1>Retrieval Strategy Evaluation</h1>
+        <p class="lede">Benchmark four RAG retrieval strategies on a labelled Q&amp;A set — measured at the <strong>chunk</strong> level, not the document level.</p>
+      </div>
+      <div class="actions">
+        <button id="btn-build" class="btn btn-ghost">Build index</button>
+        <button id="btn-run" class="btn btn-primary">Run evaluation</button>
+      </div>
+    </header>
+
+    <!-- progress -->
+    <div id="progress" class="progress hidden">
+      <div class="progress-head"><span id="progress-label">Starting…</span><span id="progress-pct">0%</span></div>
+      <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+    </div>
+
+    <!-- ===== KPI tiles ===== -->
+    <section id="overview" class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">Corpus chunks</div>
+        <div class="kpi-value" id="kpi-chunks">—</div>
+        <div class="kpi-foot" id="kpi-sources">no index yet</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Gold questions</div>
+        <div class="kpi-value" id="kpi-dataset">—</div>
+        <div class="kpi-foot">labelled with answer spans</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Strategies tested</div>
+        <div class="kpi-value" id="kpi-strats">4</div>
+        <div class="kpi-foot">vector · bm25 · hybrid · mmr</div>
+      </div>
+      <div class="kpi kpi-accent">
+        <div class="kpi-label">Winning strategy</div>
+        <div class="kpi-value" id="kpi-winner">—</div>
+        <div class="kpi-foot" id="kpi-winner-foot">run an evaluation</div>
+      </div>
+    </section>
+
+    <!-- ===== strategy comparison ===== -->
+    <section id="compare" class="panel">
+      <div class="panel-head">
+        <h2>Strategy comparison</h2>
+        <div class="metric-tabs">
+          <button class="tab active" data-metric="hit_rate">hit@k</button>
+          <button class="tab" data-metric="hit1">hit@1</button>
+          <button class="tab" data-metric="mrr">MRR</button>
+        </div>
+      </div>
+      <div id="bars" class="bars">
+        <p class="empty">Run an evaluation to see how each strategy ranks the chunk that actually contains the answer.</p>
+      </div>
+      <div class="legend" id="legend"></div>
+    </section>
+
+    <!-- ===== per-question ===== -->
+    <section id="perq" class="panel">
+      <div class="panel-head"><h2>Per-question rank</h2>
+        <span class="hint">lower rank = found the answer chunk sooner · <span class="miss-key">—</span> = missed in top-k</span></div>
+      <div class="table-wrap">
+        <table id="perq-table" class="table">
+          <thead><tr><th class="q">Question</th></tr></thead>
+          <tbody><tr><td class="empty">No results yet.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== answer quality ===== -->
+    <section id="accuracy" class="panel">
+      <div class="panel-head"><h2>Answer quality</h2><span id="acc-strat" class="hint"></span></div>
+      <div class="acc-wrap">
+        <div class="gauge">
+          <svg viewBox="0 0 120 120" class="gauge-svg">
+            <circle cx="60" cy="60" r="52" class="gauge-bg" />
+            <circle cx="60" cy="60" r="52" class="gauge-fg" id="gauge-fg" />
+          </svg>
+          <div class="gauge-center"><span id="gauge-num">—</span><small>accuracy</small></div>
+        </div>
+        <div class="acc-list" id="acc-list">
+          <p class="empty">Generated answers graded against expected keywords appear here.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== playground ===== -->
+    <section id="playground" class="panel">
+      <div class="panel-head"><h2>Try a question</h2></div>
+      <div class="pg-controls">
+        <input id="pg-input" class="pg-input" placeholder="e.g. How much does the Acme R1 cost?" />
+        <select id="pg-strategy" class="select"></select>
+        <select id="pg-model" class="select"></select>
+        <button id="pg-go" class="btn btn-primary">Ask</button>
+      </div>
+      <div class="pg-body">
+        <div class="pg-answer">
+          <div class="pg-sub">Answer <span id="pg-badge" class="chip hidden"></span></div>
+          <div id="pg-answer" class="pg-answer-box">Ask a question to see a grounded answer and the chunks it used.</div>
+        </div>
+        <div class="pg-chunks">
+          <div class="pg-sub">Retrieved chunks</div>
+          <div id="pg-chunks" class="pg-chunks-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">EvalRAG · project 4 of 4 · hit@k · MRR · keyword-grounded answer accuracy</footer>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
